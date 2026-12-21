@@ -207,8 +207,8 @@ export function getTerrainHeight(x, z) {
     const lakeDistance = distance2D(
         x,
         z,
-        22,
-        -15
+        52,
+        -35
     );
 
     // Lake basin
@@ -349,9 +349,9 @@ function createLake(scene) {
 
     const group = new THREE.Group();
 
-    const lakeX = 22;
+    const lakeX = 52;
 
-    const lakeZ = -15;
+    const lakeZ = -35;
 
     const geometry = new THREE.CircleGeometry(
         CONFIG.lakeRadius,
@@ -653,7 +653,7 @@ function createForest(scene) {
         const z = random(-CONFIG.size / 2, CONFIG.size / 2);
         const height = getTerrainHeight(x, z);
         if (distance2D(x, z, 0, 0) < 19) continue;
-        if (distance2D(x, z, 22, -15) < CONFIG.lakeRadius + 5) continue;
+        if (distance2D(x, z, 52, -35) < CONFIG.lakeRadius + 5) continue;
 
         const scale = random(0.82, 1.55);
         const isPine = Math.random() < 0.88;
@@ -1664,6 +1664,25 @@ function createResources(scene) {
             )
         );
 
+    }
+
+    // A small ring of visible, loose starter materials makes the first
+    // gathering actions reachable without giving the player any items.
+    const starterTypes = [
+        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log',
+        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log',
+        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log'
+    ];
+
+    for (let i = 0; i < starterTypes.length; i++) {
+        const angle = (i / starterTypes.length) * Math.PI * 2;
+        const radius = 22 + (i % 3) * 2.5;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+
+        if (distance2D(x, z, 52, -35) < CONFIG.lakeRadius + 5) continue;
+
+        resources.push(createResource(scene, starterTypes[i], x, z));
     }
 
     return resources;
