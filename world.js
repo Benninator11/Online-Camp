@@ -27,7 +27,7 @@ const CONFIG = {
 
     lakeRadius: 29,
 
-    lakeHeight: 3.2,
+    lakeHeight: 5.2,
 
     maxResourceDistance: 4
 };
@@ -215,7 +215,7 @@ export function getTerrainHeight(x, z) {
 
     const lakeBasin =
         -Math.exp(
-            -(lakeDistance * lakeDistance) / 280
+            -(lakeDistance * lakeDistance) / 700
         ) * 7;
 
     // Natural mountain elevation
@@ -1846,7 +1846,7 @@ function createMountainRange(scene) {
     const peaks = 22;
     for (let i = 0; i < peaks; i++) {
         const angle = (i / peaks) * Math.PI * 2 + random(-0.09, 0.09);
-        const distance = random(285, 345);
+        const distance = random(330, 390);
         const height = random(48, 105);
         const radius = random(28, 54);
         const x = Math.cos(angle) * distance;
