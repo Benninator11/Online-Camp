@@ -1,0 +1,1090 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+:root {
+    --green: #527d3e;
+    --green-light: #83b75a;
+    --green-dark: #294526;
+
+    --wood: #765033;
+    --wood-dark: #49301f;
+
+    --gold: #f5d83d;
+
+    --panel: rgba(15, 20, 16, 0.88);
+    --panel-light: rgba(30, 40, 30, 0.90);
+
+    --border: rgba(255,255,255,0.22);
+
+    --text: #ffffff;
+    --text-muted: #b7c0b4;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    font-family: 'Roboto', Arial, sans-serif;
+
+    background: #101812;
+    color: var(--text);
+
+    user-select: none;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* ================================= */
+/* 3D BACKGROUND */
+/* ================================= */
+
+#scene-canvas {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 0;
+}
+
+#screen-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0,0,0,0.45),
+            transparent 70%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(0,0,0,0.55),
+            transparent 60%
+        );
+}
+
+
+/* ================================= */
+/* MAIN MENU */
+/* ================================= */
+
+.screen {
+    position: fixed;
+    inset: 0;
+
+    z-index: 5;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-top {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 22px 35px;
+
+    color: white;
+    font-size: 13px;
+    font-weight: 900;
+
+    letter-spacing: 3px;
+
+    text-shadow: 2px 2px 4px black;
+}
+
+.version-number {
+    color: #b6c4ac;
+    font-size: 11px;
+}
+
+.menu-content {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.game-logo {
+    position: relative;
+
+    text-align: center;
+
+    margin-bottom: 30px;
+
+    filter: drop-shadow(4px 5px 3px rgba(0,0,0,0.8));
+}
+
+.game-title {
+    font-size: clamp(42px, 7vw, 90px);
+
+    font-weight: 900;
+
+    line-height: 0.85;
+
+    letter-spacing: -3px;
+
+    color: #e9eee4;
+
+    text-shadow:
+        4px 4px 0 #53674c,
+        7px 7px 0 #263526,
+        10px 12px 8px rgba(0,0,0,0.8);
+}
+
+.game-title span {
+    display: block;
+
+    color: #83a65d;
+
+    font-size: 0.78em;
+
+    margin-top: 12px;
+}
+
+.splash-text {
+    position: absolute;
+
+    right: -75px;
+    bottom: 0;
+
+    transform: rotate(-17deg);
+
+    color: var(--gold);
+
+    font-size: 17px;
+    font-weight: 900;
+
+    white-space: nowrap;
+
+    text-shadow:
+        2px 2px 0 #5c4312,
+        3px 3px 0 #000;
+
+    animation: splash-animation 1.3s infinite alternate;
+}
+
+@keyframes splash-animation {
+    from {
+        transform: rotate(-17deg) scale(1);
+    }
+
+    to {
+        transform: rotate(-17deg) scale(1.12);
+    }
+}
+
+
+/* ================================= */
+/* MENU PANEL */
+/* ================================= */
+
+.menu-panel {
+    width: min(390px, 90vw);
+
+    padding: 22px;
+
+    background: var(--panel);
+
+    border: 2px solid rgba(255,255,255,0.16);
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,0.55),
+        inset 0 0 20px rgba(255,255,255,0.025);
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.menu-panel label {
+    font-size: 12px;
+
+    font-weight: 700;
+
+    color: #c4d2bd;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1.5px;
+}
+
+.menu-panel input,
+#chat-input,
+#join-code {
+    width: 100%;
+
+    padding: 13px;
+
+    background: rgba(0,0,0,0.55);
+
+    border: 2px solid #53634f;
+
+    outline: none;
+
+    color: white;
+
+    font-size: 15px;
+
+    border-radius: 0;
+}
+
+.menu-panel input:focus {
+    border-color: var(--green-light);
+}
+
+.menu-panel input::placeholder {
+    color: #8d9988;
+}
+
+
+/* ================================= */
+/* MINECRAFT BUTTONS */
+/* ================================= */
+
+.mc-button {
+    position: relative;
+
+    width: 100%;
+
+    min-height: 46px;
+
+    padding: 12px 15px;
+
+    color: white;
+
+    background: linear-gradient(
+        180deg,
+        #65735e,
+        #3b4937
+    );
+
+    border: 2px solid #a7b39f;
+
+    border-radius: 0;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-shadow: 1px 2px 2px black;
+
+    box-shadow:
+        inset 0 2px rgba(255,255,255,0.2),
+        inset 0 -3px rgba(0,0,0,0.2),
+        0 4px 0 rgba(0,0,0,0.45);
+
+    transition:
+        transform 0.12s,
+        filter 0.12s;
+}
+
+.mc-button:hover {
+    filter: brightness(1.2);
+
+    border-color: white;
+}
+
+.mc-button:active {
+    transform: translateY(3px);
+
+    box-shadow:
+        inset 0 2px rgba(0,0,0,0.2);
+}
+
+.mc-button.primary {
+    background: linear-gradient(
+        180deg,
+        #729e50,
+        #3f652e
+    );
+
+    border-color: #b2d292;
+}
+
+.mc-button.secondary {
+    background: linear-gradient(
+        180deg,
+        #656565,
+        #383838
+    );
+}
+
+.mc-button.danger {
+    background: linear-gradient(
+        180deg,
+        #a64b3c,
+        #672b24
+    );
+}
+
+.join-panel {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.menu-status {
+    min-height: 18px;
+
+    color: #b6c6ae;
+
+    font-size: 12px;
+
+    text-align: center;
+}
+
+.menu-footer {
+    display: flex;
+    justify-content: space-between;
+
+    width: min(600px, 90vw);
+
+    margin-top: 35px;
+
+    color: rgba(255,255,255,0.55);
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
+}
+
+
+/* ================================= */
+/* CONNECTION PANEL */
+/* ================================= */
+
+.connection-panel {
+    position: fixed;
+
+    top: 20px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 20;
+
+    min-width: 290px;
+
+    padding: 13px 20px;
+
+    background: rgba(10,18,12,0.9);
+
+    border: 1px solid rgba(255,255,255,0.25);
+
+    text-align: center;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+}
+
+.connection-label {
+    display: block;
+
+    font-size: 10px;
+
+    color: #a9bd9e;
+
+    letter-spacing: 2px;
+}
+
+#connection-code {
+    display: block;
+
+    margin: 6px;
+
+    font-size: 22px;
+
+    letter-spacing: 3px;
+
+    color: var(--gold);
+}
+
+.small-button {
+    padding: 6px 12px;
+
+    color: white;
+
+    background: #536e42;
+
+    border: 1px solid #a2c28b;
+
+    border-radius: 0;
+
+    font-weight: 700;
+}
+
+#connection-status,
+#player-count {
+    margin-top: 8px;
+
+    font-size: 11px;
+
+    color: #b7c8b0;
+}
+
+
+/* ================================= */
+/* GAME HUD */
+/* ================================= */
+
+#game-hud {
+    position: fixed;
+    inset: 0;
+
+    z-index: 10;
+
+    pointer-events: none;
+}
+
+#game-hud button,
+#game-hud input {
+    pointer-events: auto;
+}
+
+.hud-top {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+
+    height: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 20px;
+
+    background: linear-gradient(
+        180deg,
+        rgba(0,0,0,0.6),
+        transparent
+    );
+}
+
+.hud-world-info {
+    display: flex;
+    gap: 15px;
+
+    color: white;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hud-center {
+    font-size: 12px;
+
+    letter-spacing: 3px;
+
+    font-weight: 900;
+
+    color: rgba(255,255,255,0.8);
+}
+
+.hud-button {
+    width: 36px;
+    height: 34px;
+
+    color: white;
+
+    background: rgba(0,0,0,0.5);
+
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+
+/* ================================= */
+/* SURVIVAL STATS */
+/* ================================= */
+
+.survival-panel {
+    position: absolute;
+
+    top: 75px;
+    left: 20px;
+
+    width: 190px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 12px;
+
+    background: rgba(0,0,0,0.4);
+
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.survival-stat {
+    display: grid;
+
+    grid-template-columns: 65px 1fr;
+
+    align-items: center;
+
+    gap: 7px;
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+.survival-stat span:last-child {
+    grid-column: 2;
+
+    font-size: 9px;
+
+    color: #d3ddce;
+}
+
+.stat-bar {
+    height: 7px;
+
+    background: rgba(0,0,0,0.7);
+
+    border: 1px solid rgba(255,255,255,0.2);
+
+    overflow: hidden;
+}
+
+.stat-fill {
+    height: 100%;
+
+    width: 100%;
+
+    transition: width 0.2s;
+}
+
+.warmth-fill {
+    background: linear-gradient(90deg, #c45c31, #f3bc54);
+}
+
+.energy-fill {
+    background: linear-gradient(90deg, #4a9b45, #9bd75f);
+}
+
+
+/* ================================= */
+/* HOTBAR */
+/* ================================= */
+
+.hotbar {
+    position: absolute;
+
+    bottom: 25px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+
+    gap: 4px;
+
+    padding: 7px;
+
+    background: rgba(0,0,0,0.55);
+
+    border: 2px solid rgba(255,255,255,0.25);
+}
+
+.hotbar-slot {
+    position: relative;
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    background: rgba(90,90,90,0.45);
+
+    border: 2px solid rgba(255,255,255,0.2);
+
+    cursor: pointer;
+}
+
+.hotbar-slot.selected {
+    background: rgba(130,160,100,0.65);
+
+    border: 3px solid white;
+
+    transform: translateY(-4px);
+}
+
+.slot-number {
+    position: absolute;
+
+    top: 2px;
+    left: 4px;
+
+    color: white;
+
+    font-size: 9px;
+}
+
+.slot-icon {
+    font-size: 24px;
+}
+
+.slot-name {
+    font-size: 8px;
+
+    color: white;
+}
+
+
+/* ================================= */
+/* CROSSHAIR */
+/* ================================= */
+
+#crosshair {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 14px;
+    height: 14px;
+
+    pointer-events: none;
+}
+
+#crosshair span {
+    position: absolute;
+
+    background: rgba(255,255,255,0.9);
+
+    box-shadow: 1px 1px 1px black;
+}
+
+#crosshair span:first-child {
+    width: 2px;
+    height: 14px;
+
+    left: 6px;
+}
+
+#crosshair span:last-child {
+    width: 14px;
+    height: 2px;
+
+    top: 6px;
+}
+
+
+/* ================================= */
+/* INTERACTION / NOTIFICATIONS */
+/* ================================= */
+
+.interaction-hint {
+    position: absolute;
+
+    left: 50%;
+    bottom: 115px;
+
+    transform: translateX(-50%);
+
+    padding: 10px 18px;
+
+    background: rgba(0,0,0,0.75);
+
+    border: 1px solid rgba(255,255,255,0.25);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.game-notification {
+    position: absolute;
+
+    top: 25%;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    padding: 10px 20px;
+
+    color: white;
+
+    background: rgba(0,0,0,0.7);
+
+    border: 1px solid rgba(255,255,255,0.2);
+
+    font-weight: 700;
+
+    text-align: center;
+}
+
+
+/* ================================= */
+/* PLAYER NAMES */
+/* ================================= */
+
+#players-container {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+}
+
+
+/* ================================= */
+/* CHAT */
+/* ================================= */
+
+.chat-container {
+    position: absolute;
+
+    left: 20px;
+    bottom: 115px;
+
+    width: min(350px, 80vw);
+
+    pointer-events: none;
+}
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    max-height: 180px;
+
+    overflow: hidden;
+
+    color: white;
+
+    font-size: 12px;
+
+    text-shadow: 1px 1px 2px black;
+}
+
+.chat-message {
+    padding: 5px 8px;
+
+    background: rgba(0,0,0,0.45);
+
+    overflow-wrap: anywhere;
+}
+
+.chat-message strong {
+    color: #c9e6a8;
+}
+
+#chat-input-container {
+    margin-top: 8px;
+
+    pointer-events: auto;
+}
+
+#chat-input {
+    background: rgba(0,0,0,0.85);
+}
+
+
+/* ================================= */
+/* HELP BUTTON */
+/* ================================= */
+
+.help-toggle {
+    position: absolute;
+
+    right: 20px;
+    bottom: 25px;
+
+    width: 36px;
+    height: 36px;
+
+    color: white;
+
+    background: rgba(0,0,0,0.6);
+
+    border: 1px solid rgba(255,255,255,0.35);
+
+    font-weight: 900;
+}
+
+
+/* ================================= */
+/* OVERLAYS */
+/* ================================= */
+
+.help-overlay,
+.pause-menu {
+    position: fixed;
+    inset: 0;
+
+    z-index: 30;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px;
+
+    background: rgba(0,0,0,0.78);
+
+    pointer-events: auto;
+}
+
+.overlay-panel,
+.pause-panel {
+    width: min(430px, 95vw);
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 25px;
+
+    background: #1d281d;
+
+    border: 2px solid #718a65;
+
+    box-shadow: 0 10px 35px rgba(0,0,0,0.7);
+}
+
+.overlay-panel h2,
+.pause-panel h1 {
+    margin-bottom: 20px;
+
+    text-align: center;
+
+    color: #d9e8d0;
+
+    letter-spacing: 3px;
+}
+
+.help-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 9px 5px;
+
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+
+    font-size: 12px;
+}
+
+.help-row span:first-child {
+    color: #d6e5c7;
+
+    font-weight: 900;
+}
+
+.help-row span:last-child {
+    color: #b4c0af;
+
+    text-align: right;
+}
+
+.overlay-panel .mc-button {
+    margin-top: 20px;
+}
+
+.pause-panel {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+
+/* ================================= */
+/* LOADING SCREEN */
+/* ================================= */
+
+.loading-screen {
+    position: fixed;
+    inset: 0;
+
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #152017;
+
+    transition: opacity 0.5s;
+}
+
+.loading-content {
+    width: min(350px, 85vw);
+
+    text-align: center;
+}
+
+.loading-title {
+    margin-bottom: 25px;
+
+    font-size: 25px;
+    font-weight: 900;
+
+    letter-spacing: 4px;
+
+    color: #b5d29e;
+}
+
+.loading-bar {
+    width: 100%;
+    height: 10px;
+
+    background: #080d08;
+
+    border: 1px solid #6f8b5c;
+}
+
+#loading-progress {
+    width: 0%;
+    height: 100%;
+
+    background: #80ae59;
+
+    transition: width 0.2s;
+}
+
+#loading-text {
+    margin-top: 12px;
+
+    color: #a7b99b;
+
+    font-size: 12px;
+}
+
+
+/* ================================= */
+/* RESPONSIVE */
+/* ================================= */
+
+@media (max-width: 600px) {
+
+    .menu-top {
+        padding: 15px;
+
+        font-size: 10px;
+    }
+
+    .game-title {
+        font-size: 48px;
+    }
+
+    .splash-text {
+        right: -35px;
+
+        font-size: 12px;
+    }
+
+    .hotbar {
+        gap: 2px;
+
+        padding: 4px;
+
+        bottom: 15px;
+    }
+
+    .hotbar-slot {
+        width: 36px;
+        height: 48px;
+    }
+
+    .slot-icon {
+        font-size: 18px;
+    }
+
+    .slot-name {
+        font-size: 6px;
+    }
+
+    .survival-panel {
+        top: 65px;
+        left: 10px;
+
+        width: 155px;
+    }
+
+    .chat-container {
+        left: 10px;
+        bottom: 90px;
+    }
+
+    .hud-center {
+        display: none;
+    }
+
+    .help-toggle {
+        right: 10px;
+        bottom: 15px;
+    }
+
+}
+
+@media (max-height: 650px) {
+
+    .game-logo {
+        margin-bottom: 15px;
+    }
+
+    .game-title {
+        font-size: 45px;
+    }
+
+    .menu-panel {
+        padding: 14px;
+        gap: 8px;
+    }
+
+    .mc-button {
+        min-height: 38px;
+        padding: 8px;
+    }
+
+}
