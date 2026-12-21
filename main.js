@@ -56,6 +56,14 @@ const CONFIG = {
 // DOM REFERENCES
 // ==========================================
 
+const HAS_TOUCH_INPUT =
+    Boolean(navigator.maxTouchPoints > 0) ||
+    Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+
+if (HAS_TOUCH_INPUT) {
+    document.documentElement.classList.add('touch-device');
+}
+
 const DOM = {
     canvas: document.getElementById('scene-canvas'),
     hotbar: document.getElementById('hotbar'),
@@ -798,8 +806,14 @@ function setVirtualKey(key, pressed) {
 
 function clearVirtualMovement() {
     for (const key of ['w', 'a', 's', 'd']) setVirtualKey(key, false);
+    setVirtualKey('space', false);
     if (DOM.touchJoystickKnob) DOM.touchJoystickKnob.style.transform = 'translate(0px, 0px)';
 }
+
+window.addEventListener('blur', clearVirtualMovement);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearVirtualMovement();
+});
 
 function installTouchControls() {
     const joystick = DOM.touchJoystick;
@@ -854,6 +868,7 @@ function installTouchControls() {
     });
 
     const pressJump = event => {
+        if (!STATE.running || STATE.paused) return;
         event.preventDefault();
         DOM.touchJump?.setPointerCapture?.(event.pointerId);
         setVirtualKey('space', true);
@@ -1455,7 +1470,9 @@ document.addEventListener('keydown', event => {
 
     if (
         event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement
+        event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement ||
+        event.target?.isContentEditable
     ) {
 
         return;
