@@ -41,8 +41,8 @@ const CONFIG = {
 
     initialTime: 0.35,
 
-    fogDay: 0.012,
-    fogNight: 0.025,
+    fogDay: 0.0035,
+    fogNight: 0.009,
 
     rainDensity: 2500,
 
@@ -550,7 +550,7 @@ function updateDayNight(delta) {
     ambientLight.intensity =
         THREE.MathUtils.lerp(0.18, 1.35, daylight);
 
-    const dayColor = new THREE.Color(0x91b6d2);
+    const dayColor = new THREE.Color(0x78d5d2);
 
     const nightColor = new THREE.Color(0x101c32);
 
@@ -565,7 +565,7 @@ function updateDayNight(delta) {
 
     const fogColor = new THREE.Color(0x142032);
 
-    const daytimeFog = new THREE.Color(0x91a98f);
+    const daytimeFog = new THREE.Color(0x9bcfc2);
 
     scene.fog.color.copy(
         fogColor.lerp(daytimeFog, daylight)
