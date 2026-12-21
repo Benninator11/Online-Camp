@@ -159,11 +159,11 @@ const STATE = {
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x87a9a0);
+scene.background = new THREE.Color(0x8bd8d0);
 
 scene.fog = new THREE.FogExp2(
-    0x9aafa0,
-    CONFIG.fogDay
+    0x9bcfc2,
+    0.0038
 );
 
 const camera = new THREE.PerspectiveCamera(
@@ -208,16 +208,16 @@ renderer.toneMappingExposure = 1.15;
 // ==========================================
 
 const ambientLight = new THREE.HemisphereLight(
-    0xb9d7e8,
-    0x42533a,
-    1.2
+    0xc8f1f0,
+    0x56703b,
+    1.35
 );
 
 scene.add(ambientLight);
 
 const sunLight = new THREE.DirectionalLight(
-    0xffe6bd,
-    2.2
+    0xffedc4,
+    2.6
 );
 
 sunLight.position.set(80, 120, 60);
@@ -252,7 +252,7 @@ const skyGeometry = new THREE.SphereGeometry(
 );
 
 const skyMaterial = new THREE.MeshBasicMaterial({
-    color: 0x8db6ce,
+    color: 0x78d5d2,
 
     side: THREE.BackSide,
 
