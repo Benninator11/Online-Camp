@@ -75,26 +75,48 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
             document.pointerLockElement === canvas;
     }
 
-    function onMouseMove(event) {
-        if (!player.mouseLocked) return;
-
-        const sensitivity = 0.0022;
-
-        player.yaw -= event.movementX * sensitivity;
-        player.pitch -= event.movementY * sensitivity;
-
+    function applyLookDelta(deltaX, deltaY, sensitivity = 0.0022) {
+        player.yaw -= deltaX * sensitivity;
+        player.pitch -= deltaY * sensitivity;
         player.pitch = clamp(
             player.pitch,
             -Math.PI / 2 + 0.05,
             Math.PI / 2 - 0.05
         );
+        camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    }
 
-        camera.rotation.set(
-            player.pitch,
-            player.yaw,
-            0,
-            'YXZ'
-        );
+    function onMouseMove(event) {
+        if (!player.mouseLocked) return;
+        applyLookDelta(event.movementX, event.movementY);
+    }
+
+    let touchLookPointer = null;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+
+    function onTouchLookStart(event) {
+        if (event.pointerType !== 'touch' || touchLookPointer !== null) return;
+        touchLookPointer = event.pointerId;
+        lastTouchX = event.clientX;
+        lastTouchY = event.clientY;
+        canvas?.setPointerCapture?.(event.pointerId);
+        event.preventDefault();
+    }
+
+    function onTouchLookMove(event) {
+        if (event.pointerId !== touchLookPointer) return;
+        const dx = event.clientX - lastTouchX;
+        const dy = event.clientY - lastTouchY;
+        lastTouchX = event.clientX;
+        lastTouchY = event.clientY;
+        applyLookDelta(dx, dy, 0.0042);
+        event.preventDefault();
+    }
+
+    function onTouchLookEnd(event) {
+        if (event.pointerId !== touchLookPointer) return;
+        touchLookPointer = null;
     }
 
     // --------------------------------------------------
@@ -118,8 +140,14 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
     }
 
     function onCanvasClick() {
+        if (window.matchMedia?.('(pointer: coarse)').matches) return;
         requestPointerLock();
     }
+
+    canvas?.addEventListener('pointerdown', onTouchLookStart, { passive: false });
+    canvas?.addEventListener('pointermove', onTouchLookMove, { passive: false });
+    canvas?.addEventListener('pointerup', onTouchLookEnd);
+    canvas?.addEventListener('pointercancel', onTouchLookEnd);
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
@@ -602,6 +630,10 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
         document.removeEventListener('mousemove', onMouseMove);
 
         canvas?.removeEventListener('click', onCanvasClick);
+        canvas?.removeEventListener('pointerdown', onTouchLookStart);
+        canvas?.removeEventListener('pointermove', onTouchLookMove);
+        canvas?.removeEventListener('pointerup', onTouchLookEnd);
+        canvas?.removeEventListener('pointercancel', onTouchLookEnd);
 
         camera.remove(hands);
 
