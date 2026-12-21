@@ -1632,7 +1632,8 @@ function createResources(scene) {
         'moss',
         'leaves',
         'fiber',
-        'log'
+        'log',
+        'stone'
     ];
 
     for (let i = 0; i < 180; i++) {
@@ -1669,9 +1670,9 @@ function createResources(scene) {
     // A small ring of visible, loose starter materials makes the first
     // gathering actions reachable without giving the player any items.
     const starterTypes = [
-        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log',
-        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log',
-        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log'
+        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log', 'stone',
+        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log', 'stone',
+        'stick', 'branch', 'leaves', 'moss', 'fiber', 'log', 'stone'
     ];
 
     for (let i = 0; i < starterTypes.length; i++) {
