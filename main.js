@@ -1160,7 +1160,7 @@ DOM.downloadSave.addEventListener('click', async () => {
     try {
 
         const { exportSavegame } =
-            await import('./network.js');
+            await import('./compat.js');
 
         const savegame = await exportSavegame();
 
