@@ -72,7 +72,7 @@ const PIECES = {
     }
 };
 
-export function createBuilding(scene, camera, world, player, inventory = {}) {
+export function createBuilding(scene, camera, world, player, inventory = {}, renderer = null) {
     const group = new THREE.Group();
     group.name = 'playerBuildings';
     scene.add(group);
