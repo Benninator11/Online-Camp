@@ -494,7 +494,15 @@ export function createBuilding(scene, camera, world, player, inventory = {}, ren
     // Eingaben
     // --------------------------------------------------
 
+    function isTextEntryTarget(target) {
+        return target instanceof HTMLElement && (
+            target.isContentEditable ||
+            Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+        );
+    }
+
     function onKeyDown(event) {
+        if (isTextEntryTarget(event.target)) return;
         const key = event.key.toLowerCase();
         keys[key] = true;
 
@@ -565,8 +573,14 @@ export function createBuilding(scene, camera, world, player, inventory = {}, ren
         event.preventDefault();
     }
 
+    function clearBuildKeys() {
+        for (const key of Object.keys(keys)) keys[key] = false;
+        smartSnap = false;
+    }
+
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearBuildKeys);
     document.addEventListener('wheel', onWheel, {
         passive: true
     });
@@ -649,6 +663,7 @@ export function createBuilding(scene, camera, world, player, inventory = {}, ren
     function destroy() {
         document.removeEventListener('keydown', onKeyDown);
         document.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearBuildKeys);
         document.removeEventListener('wheel', onWheel);
 
         canvas?.removeEventListener('mousedown', onMouseDown);
