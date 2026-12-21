@@ -36,7 +36,10 @@ export function getPlayerData(controller) {
 
 export function setPlayerLocked(locked) {
     // Touch devices use drag-to-look and must not enter desktop pointer lock.
-    if (locked && window.matchMedia?.('(pointer: coarse)').matches) return;
+    if (locked && (
+        navigator.maxTouchPoints > 0 ||
+        window.matchMedia?.('(pointer: coarse)').matches
+    )) return;
     if (locked) activePlayer?.requestPointerLock();
     else if (document.pointerLockElement) document.exitPointerLock?.();
 }
