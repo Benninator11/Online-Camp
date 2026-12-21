@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import {
     createWorld,
     updateWorld,
-    getTerrainHeight
+    getTerrainHeight,
+    collectResource
 } from './world.js';
 
 import {
@@ -1308,6 +1309,25 @@ document.addEventListener('keydown', event => {
 
         }
 
+    }
+
+    if (event.code === 'KeyE' && !STATE.paused) {
+        const collected = collectResource(world, player?.player?.position, 3.5);
+        if (collected) {
+            const inventoryKey = ({
+                stick: 'sticks',
+                branch: 'branches',
+                leaves: 'leaves',
+                moss: 'moss',
+                fiber: 'plantFibers',
+                log: 'logs'
+            })[collected.type];
+            if (inventoryKey && player?.player?.inventory) {
+                player.player.inventory[inventoryKey] =
+                    (player.player.inventory[inventoryKey] || 0) + collected.amount;
+                showNotification(`Gesammelt: ${collected.amount}x ${collected.type}`);
+            }
+        }
     }
 
     if (event.code === 'Enter') {
