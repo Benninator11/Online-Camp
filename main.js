@@ -1547,8 +1547,7 @@ window.addEventListener('resize', () => {
 
 function gameLoop(timestamp) {
 
-    installTouchControls();
-requestAnimationFrame(gameLoop);
+    requestAnimationFrame(gameLoop);
 
     let delta = 0;
 
@@ -1662,6 +1661,7 @@ requestAnimationFrame(gameLoop);
 
 }
 
+installTouchControls();
 requestAnimationFrame(gameLoop);
 
 
