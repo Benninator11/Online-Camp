@@ -123,7 +123,15 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
     // Tastatursteuerung
     // --------------------------------------------------
 
+    function isTextEntryTarget(target) {
+        return target instanceof HTMLElement && (
+            target.isContentEditable ||
+            Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+        );
+    }
+
     function onKeyDown(event) {
+        if (isTextEntryTarget(event.target)) return;
         const key = event.key.toLowerCase();
         player.keys[key] = true;
 
@@ -139,8 +147,17 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
         player.keys[event.key.toLowerCase()] = false;
     }
 
+    function clearPlayerKeys() {
+        for (const key of Object.keys(player.keys)) player.keys[key] = false;
+        touchLookPointer = null;
+    }
+
+    function onVisibilityChange() {
+        if (document.hidden) clearPlayerKeys();
+    }
+
     function onCanvasClick() {
-        if (window.matchMedia?.('(pointer: coarse)').matches) return;
+        if (navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches) return;
         requestPointerLock();
     }
 
@@ -151,6 +168,8 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearPlayerKeys);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     document.addEventListener(
         'pointerlockchange',
         onPointerLockChange
@@ -623,6 +642,8 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
     function destroy() {
         document.removeEventListener('keydown', onKeyDown);
         document.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', clearPlayerKeys);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
         document.removeEventListener(
             'pointerlockchange',
             onPointerLockChange
