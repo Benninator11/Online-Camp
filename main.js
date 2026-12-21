@@ -58,6 +58,12 @@ const CONFIG = {
 
 const DOM = {
     canvas: document.getElementById('scene-canvas'),
+    hotbar: document.getElementById('hotbar'),
+    touchJoystick: document.getElementById('touch-joystick'),
+    touchJoystickKnob: document.getElementById('touch-joystick-knob'),
+    touchCollect: document.getElementById('touch-collect'),
+    touchJump: document.getElementById('touch-jump'),
+    touchBuild: document.getElementById('touch-build'),
 
     mainMenu: document.getElementById('main-menu'),
 
@@ -149,7 +155,9 @@ const STATE = {
 
     menuCameraAngle: 0,
 
-    notificationTimer: 0
+    notificationTimer: 0,
+    selectedInventoryKey: null,
+    hotbarSignature: ''
 };
 
 
@@ -694,6 +702,177 @@ function updateWeather(delta) {
 }
 
 
+
+const INVENTORY_ITEMS = [
+    { key: 'sticks', label: 'Stock', icon: '🪵' },
+    { key: 'branches', label: 'Äste', icon: '🌿' },
+    { key: 'logs', label: 'Holz', icon: '🪵' },
+    { key: 'stones', label: 'Stein', icon: '🪨' },
+    { key: 'leaves', label: 'Blätter', icon: '🍃' },
+    { key: 'moss', label: 'Moos', icon: '🌱' },
+    { key: 'plantFibers', label: 'Fasern', icon: '🧶' }
+];
+
+function getInventoryItems() {
+    const inventory = player?.player?.inventory ?? {};
+    return INVENTORY_ITEMS
+        .map(item => ({ ...item, count: Math.max(0, Number(inventory[item.key]) || 0) }))
+        .filter(item => item.count > 0);
+}
+
+function updateHotbar() {
+    if (!DOM.hotbar || !player?.player) return;
+    const items = getInventoryItems();
+    const signature = items.map(item => `${item.key}:${item.count}`).join('|')
+        + `/${STATE.selectedInventoryKey || ''}`;
+    if (signature === STATE.hotbarSignature) return;
+    STATE.hotbarSignature = signature;
+
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < 9; index++) {
+        const item = items[index];
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'hotbar-slot' + (item && item.key === STATE.selectedInventoryKey ? ' selected' : '') + (!item ? ' empty' : '');
+        slot.dataset.slot = String(index);
+        slot.setAttribute('aria-label', item
+            ? `${item.label}, ${item.count} Stück, Platz ${index + 1}`
+            : `Leerer Inventarplatz ${index + 1}`);
+        const number = document.createElement('span');
+        number.className = 'slot-number';
+        number.textContent = String(index + 1);
+        slot.append(number);
+        if (item) {
+            const icon = document.createElement('span');
+            icon.className = 'slot-icon';
+            icon.textContent = item.icon;
+            const name = document.createElement('span');
+            name.className = 'slot-name';
+            name.textContent = item.label;
+            const count = document.createElement('span');
+            count.className = 'slot-count';
+            count.textContent = String(item.count);
+            slot.append(icon, name, count);
+        }
+        fragment.append(slot);
+    }
+    DOM.hotbar.replaceChildren(fragment);
+}
+
+function selectInventorySlot(index) {
+    const item = getInventoryItems()[index];
+    if (!item) {
+        STATE.selectedInventoryKey = null;
+    } else {
+        STATE.selectedInventoryKey = item.key;
+    }
+    STATE.hotbarSignature = '';
+    updateHotbar();
+}
+
+function collectNearbyResource() {
+    if (!STATE.running || STATE.paused || !world || !player?.player) return;
+    const collected = collectResource(world, player.player.position, 3.5);
+    if (!collected) {
+        showNotification('Keine Ressource in der Nähe.');
+        return;
+    }
+    const inventoryKey = ({
+        stick: 'sticks',
+        branch: 'branches',
+        leaves: 'leaves',
+        moss: 'moss',
+        fiber: 'plantFibers',
+        log: 'logs'
+    })[collected.type];
+    if (!inventoryKey) return;
+    player.player.inventory[inventoryKey] = (player.player.inventory[inventoryKey] || 0) + collected.amount;
+    STATE.hotbarSignature = '';
+    updateHotbar();
+    showNotification(`Gesammelt: ${collected.amount}x ${collected.type}`);
+}
+
+function setVirtualKey(key, pressed) {
+    if (player?.player?.keys) player.player.keys[key] = pressed;
+}
+
+function clearVirtualMovement() {
+    for (const key of ['w', 'a', 's', 'd']) setVirtualKey(key, false);
+    if (DOM.touchJoystickKnob) DOM.touchJoystickKnob.style.transform = 'translate(0px, 0px)';
+}
+
+function installTouchControls() {
+    const joystick = DOM.touchJoystick;
+    const knob = DOM.touchJoystickKnob;
+    if (!joystick || !knob) return;
+
+    let pointerId = null;
+    const radius = 43;
+    const updateJoystick = event => {
+        if (pointerId !== event.pointerId) return;
+        const rect = joystick.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = event.clientX - cx;
+        let dy = event.clientY - cy;
+        const length = Math.hypot(dx, dy);
+        if (length > radius) {
+            dx = dx / length * radius;
+            dy = dy / length * radius;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        setVirtualKey('a', dx < -10);
+        setVirtualKey('d', dx > 10);
+        setVirtualKey('w', dy < -10);
+        setVirtualKey('s', dy > 10);
+    };
+    joystick.addEventListener('pointerdown', event => {
+        if (pointerId !== null) return;
+        pointerId = event.pointerId;
+        joystick.setPointerCapture?.(pointerId);
+        updateJoystick(event);
+        event.preventDefault();
+    });
+    joystick.addEventListener('pointermove', updateJoystick);
+    const stopJoystick = event => {
+        if (pointerId !== event.pointerId) return;
+        pointerId = null;
+        clearVirtualMovement();
+    };
+    joystick.addEventListener('pointerup', stopJoystick);
+    joystick.addEventListener('pointercancel', stopJoystick);
+    joystick.addEventListener('lostpointercapture', () => {
+        pointerId = null;
+        clearVirtualMovement();
+    });
+
+    DOM.touchCollect?.addEventListener('click', collectNearbyResource);
+    DOM.touchBuild?.addEventListener('click', () => {
+        if (!STATE.running || STATE.paused) return;
+        const placed = building?.placePiece?.();
+        if (!placed) showNotification('Nicht genug Material oder kein gültiger Bauplatz.');
+    });
+
+    const pressJump = event => {
+        event.preventDefault();
+        setVirtualKey('space', true);
+    };
+    const releaseJump = event => {
+        event.preventDefault();
+        setVirtualKey('space', false);
+    };
+    DOM.touchJump?.addEventListener('pointerdown', pressJump);
+    DOM.touchJump?.addEventListener('pointerup', releaseJump);
+    DOM.touchJump?.addEventListener('pointercancel', releaseJump);
+    DOM.touchJump?.addEventListener('lostpointercapture', () => setVirtualKey('space', false));
+
+    DOM.hotbar?.addEventListener('click', event => {
+        const slot = event.target.closest('.hotbar-slot');
+        if (!slot) return;
+        selectInventorySlot(Number(slot.dataset.slot));
+    });
+}
+
 // ==========================================
 // HUD UPDATE
 // ==========================================
@@ -701,6 +880,7 @@ function updateWeather(delta) {
 function updateHUD() {
 
     if (!player) return;
+    updateHotbar();
 
     const data = getPlayerData(player);
 
@@ -1312,22 +1492,11 @@ document.addEventListener('keydown', event => {
     }
 
     if (event.code === 'KeyE' && !STATE.paused) {
-        const collected = collectResource(world, player?.player?.position, 3.5);
-        if (collected) {
-            const inventoryKey = ({
-                stick: 'sticks',
-                branch: 'branches',
-                leaves: 'leaves',
-                moss: 'moss',
-                fiber: 'plantFibers',
-                log: 'logs'
-            })[collected.type];
-            if (inventoryKey && player?.player?.inventory) {
-                player.player.inventory[inventoryKey] =
-                    (player.player.inventory[inventoryKey] || 0) + collected.amount;
-                showNotification(`Gesammelt: ${collected.amount}x ${collected.type}`);
-            }
-        }
+        collectNearbyResource();
+    }
+
+    if (/^Digit[1-9]$/.test(event.code)) {
+        selectInventorySlot(Number(event.code.slice(-1)) - 1);
     }
 
     if (event.code === 'Enter') {
@@ -1378,7 +1547,8 @@ window.addEventListener('resize', () => {
 
 function gameLoop(timestamp) {
 
-    requestAnimationFrame(gameLoop);
+    installTouchControls();
+requestAnimationFrame(gameLoop);
 
     let delta = 0;
 
