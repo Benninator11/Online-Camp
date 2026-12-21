@@ -13,19 +13,19 @@ const CONFIG = {
 
     terrainResolution: 2,
 
-    treeCount: 2200,
+    treeCount: 1900,
 
     bushCount: 650,
 
     rockCount: 550,
 
-    grassCount: 12000,
+    grassCount: 19000,
 
     animalCount: 24,
 
     birdCount: 16,
 
-    lakeRadius: 19,
+    lakeRadius: 29,
 
     lakeHeight: 3.2,
 
@@ -40,12 +40,12 @@ const CONFIG = {
 const MATERIALS = {
 
     grass: new THREE.MeshStandardMaterial({
-        color: 0x547b42,
+        color: 0x6f9c43,
         roughness: 1
     }),
 
     grassLight: new THREE.MeshStandardMaterial({
-        color: 0x78994f,
+        color: 0x9abf55,
         roughness: 1
     }),
 
@@ -67,25 +67,25 @@ const MATERIALS = {
     }),
 
     pineDark: new THREE.MeshStandardMaterial({
-        color: 0x23482d,
+        color: 0x28552b,
         roughness: 1,
         flatShading: true
     }),
 
     pineLight: new THREE.MeshStandardMaterial({
-        color: 0x396b3b,
+        color: 0x4c8535,
         roughness: 1,
         flatShading: true
     }),
 
     leaves: new THREE.MeshStandardMaterial({
-        color: 0x658e48,
+        color: 0x79a943,
         roughness: 1,
         flatShading: true
     }),
 
     leavesDark: new THREE.MeshStandardMaterial({
-        color: 0x426b39,
+        color: 0x477b32,
         roughness: 1,
         flatShading: true
     }),
@@ -107,11 +107,11 @@ const MATERIALS = {
     }),
 
     water: new THREE.MeshStandardMaterial({
-        color: 0x397d91,
-        roughness: 0.18,
-        metalness: 0.05,
-        transparent: true,
-        opacity: 0.83
+        color: 0x31b7c5,
+        roughness: 0.12,
+        metalness: 0.12,
+        transparent: false,
+        opacity: 1
     }),
 
     deer: new THREE.MeshStandardMaterial({
@@ -263,13 +263,13 @@ function createTerrain(scene) {
 
     const colors = [];
 
-    const grassColor = new THREE.Color(0x567c43);
+    const grassColor = new THREE.Color(0x79a943);
 
-    const darkGrass = new THREE.Color(0x3e6137);
+    const darkGrass = new THREE.Color(0x4d7835);
 
-    const lightGrass = new THREE.Color(0x8c9c57);
+    const lightGrass = new THREE.Color(0xb0c85e);
 
-    const rockColor = new THREE.Color(0x77796e);
+    const rockColor = new THREE.Color(0x8a8980);
 
     for (let i = 0; i < positions.count; i++) {
 
@@ -620,212 +620,82 @@ function createDeciduousTreeGeometry() {
 // ==========================================
 
 function createForest(scene) {
-
-    const pineGeometry = new THREE.ConeGeometry(
-        4,
-        8,
-        7
-    );
-
-    const trunkGeometry = new THREE.CylinderGeometry(
-        0.25,
-        0.4,
-        1,
-        6
-    );
-
-    const deciduousGeometry =
-        new THREE.IcosahedronGeometry(1, 1);
-
-    const pineMaterial = MATERIALS.pineDark;
-
-    const deciduousMaterial = MATERIALS.leaves;
-
-    const trunkMaterial = MATERIALS.trunk;
-
-    const pineMesh = new THREE.InstancedMesh(
-        pineGeometry,
-        pineMaterial,
-        CONFIG.treeCount
-    );
-
-    const deciduousMesh = new THREE.InstancedMesh(
-        deciduousGeometry,
-        deciduousMaterial,
-        CONFIG.treeCount
-    );
-
-    const trunkMesh = new THREE.InstancedMesh(
-        trunkGeometry,
-        trunkMaterial,
-        CONFIG.treeCount * 2
-    );
-
+    // Layered, faceted conifers matching the chunky low-poly reference art.
+    const tiers = [
+        { radius: 5.2, height: 7.8, y: 7.0, material: MATERIALS.pineDark },
+        { radius: 4.35, height: 7.2, y: 10.2, material: MATERIALS.pineLight },
+        { radius: 3.35, height: 6.5, y: 13.4, material: MATERIALS.leavesDark },
+        { radius: 2.35, height: 5.6, y: 16.4, material: MATERIALS.leaves }
+    ];
+    const pineMeshes = tiers.map(tier => {
+        const mesh = new THREE.InstancedMesh(
+            new THREE.ConeGeometry(tier.radius, tier.height, 6, 1),
+            tier.material,
+            CONFIG.treeCount
+        );
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        return mesh;
+    });
+    const trunkGeometry = new THREE.CylinderGeometry(0.25, 0.42, 1, 6);
+    const deciduousGeometry = new THREE.IcosahedronGeometry(1, 1);
+    const deciduousMesh = new THREE.InstancedMesh(deciduousGeometry, MATERIALS.leaves, CONFIG.treeCount);
+    const trunkMesh = new THREE.InstancedMesh(trunkGeometry, MATERIALS.trunk, CONFIG.treeCount);
     const dummy = new THREE.Object3D();
-
     const trees = [];
-
-    let pineCount = 0;
-
+    const pineCounts = tiers.map(() => 0);
     let deciduousCount = 0;
-
     let trunkCount = 0;
 
     for (let i = 0; i < CONFIG.treeCount; i++) {
-
-        const x = random(
-            -CONFIG.size / 2,
-            CONFIG.size / 2
-        );
-
-        const z = random(
-            -CONFIG.size / 2,
-            CONFIG.size / 2
-        );
-
+        const x = random(-CONFIG.size / 2, CONFIG.size / 2);
+        const z = random(-CONFIG.size / 2, CONFIG.size / 2);
         const height = getTerrainHeight(x, z);
+        if (distance2D(x, z, 0, 0) < 19) continue;
+        if (distance2D(x, z, 22, -15) < CONFIG.lakeRadius + 5) continue;
 
-        // Keep the starting area relatively open.
-
-        if (
-            distance2D(x, z, 0, 0) < 19
-        ) {
-
-            continue;
-
-        }
-
-        // Keep the lake shore clear.
-
-        if (
-            distance2D(x, z, 22, -15) <
-            CONFIG.lakeRadius + 4
-        ) {
-
-            continue;
-
-        }
-
-        const scale = random(0.85, 1.7);
-
-        const isPine = Math.random() < 0.72;
-
+        const scale = random(0.82, 1.55);
+        const isPine = Math.random() < 0.88;
         const rotation = random(0, Math.PI * 2);
-
-        trees.push({
-            x,
-            z,
-            height,
-            scale,
-            rotation,
-            isPine,
-            alive: true
-        });
+        trees.push({ x, z, height, scale, rotation, isPine, alive: true });
 
         if (isPine) {
-
-            dummy.position.set(
-                x,
-                height + 8 * scale,
-                z
-            );
-
-            dummy.scale.set(
-                scale,
-                scale * 2.7,
-                scale
-            );
-
-            dummy.rotation.y = rotation;
-
-            dummy.updateMatrix();
-
-            pineMesh.setMatrixAt(
-                pineCount++,
-                dummy.matrix
-            );
-
+            tiers.forEach((tier, index) => {
+                dummy.position.set(x, height + tier.y * scale, z);
+                dummy.scale.set(scale, scale * random(0.92, 1.08), scale);
+                dummy.rotation.y = rotation + index * 0.18;
+                dummy.updateMatrix();
+                pineMeshes[index].setMatrixAt(pineCounts[index]++, dummy.matrix);
+            });
         } else {
-
-            dummy.position.set(
-                x,
-                height + 13 * scale,
-                z
-            );
-
-            dummy.scale.setScalar(
-                5.5 * scale
-            );
-
+            dummy.position.set(x, height + 12 * scale, z);
+            dummy.scale.set(5.2 * scale, 5.8 * scale, 5.2 * scale);
             dummy.rotation.y = rotation;
-
             dummy.updateMatrix();
-
-            deciduousMesh.setMatrixAt(
-                deciduousCount++,
-                dummy.matrix
-            );
-
+            deciduousMesh.setMatrixAt(deciduousCount++, dummy.matrix);
         }
 
-        dummy.position.set(
-            x,
-            height + 5.5 * scale,
-            z
-        );
-
-        dummy.scale.set(
-            0.4 * scale,
-            11 * scale,
-            0.4 * scale
-        );
-
+        dummy.position.set(x, height + 5.3 * scale, z);
+        dummy.scale.set(0.42 * scale, 10.6 * scale, 0.42 * scale);
         dummy.rotation.set(0, rotation, 0);
-
         dummy.updateMatrix();
-
-        trunkMesh.setMatrixAt(
-            trunkCount++,
-            dummy.matrix
-        );
-
+        trunkMesh.setMatrixAt(trunkCount++, dummy.matrix);
     }
 
-    pineMesh.count = pineCount;
-
+    pineMeshes.forEach((mesh, index) => {
+        mesh.count = pineCounts[index];
+        mesh.instanceMatrix.needsUpdate = true;
+    });
     deciduousMesh.count = deciduousCount;
-
     trunkMesh.count = trunkCount;
-
-    pineMesh.instanceMatrix.needsUpdate = true;
-
     deciduousMesh.instanceMatrix.needsUpdate = true;
-
     trunkMesh.instanceMatrix.needsUpdate = true;
-
-    pineMesh.castShadow = true;
-
     deciduousMesh.castShadow = true;
-
     trunkMesh.castShadow = true;
+    scene.add(deciduousMesh, trunkMesh);
 
-    pineMesh.receiveShadow = true;
-
-    deciduousMesh.receiveShadow = true;
-
-    scene.add(pineMesh);
-
-    scene.add(deciduousMesh);
-
-    scene.add(trunkMesh);
-
-    return {
-        pineMesh,
-        deciduousMesh,
-        trunkMesh,
-        trees
-    };
-
+    return { pineMesh: pineMeshes[0], pineMeshes, deciduousMesh, trunkMesh, trees };
 }
 
 
@@ -1961,12 +1831,63 @@ export function fellTree(
 // WORLD CREATION
 // ==========================================
 
+
+function createMountainRange(scene) {
+    const group = new THREE.Group();
+    const rockMaterials = [
+        new THREE.MeshStandardMaterial({ color: 0x777d83, roughness: 1, flatShading: true }),
+        new THREE.MeshStandardMaterial({ color: 0x92999b, roughness: 1, flatShading: true }),
+        new THREE.MeshStandardMaterial({ color: 0x59666e, roughness: 1, flatShading: true })
+    ];
+    const snowMaterials = [
+        new THREE.MeshStandardMaterial({ color: 0xf0f1e8, roughness: 1, flatShading: true }),
+        new THREE.MeshStandardMaterial({ color: 0xcbd8d9, roughness: 1, flatShading: true })
+    ];
+    const peaks = 22;
+    for (let i = 0; i < peaks; i++) {
+        const angle = (i / peaks) * Math.PI * 2 + random(-0.09, 0.09);
+        const distance = random(285, 345);
+        const height = random(48, 105);
+        const radius = random(28, 54);
+        const x = Math.cos(angle) * distance;
+        const z = Math.sin(angle) * distance;
+        const mountain = new THREE.Mesh(
+            new THREE.ConeGeometry(radius, height, randomInt(5, 7), 2),
+            rockMaterials[randomInt(0, rockMaterials.length - 1)]
+        );
+        mountain.position.set(x, height * 0.38 - 3, z);
+        mountain.rotation.y = random(0, Math.PI);
+        mountain.scale.set(random(1.0, 1.55), 1, random(0.8, 1.2));
+        mountain.castShadow = true;
+        mountain.receiveShadow = true;
+        group.add(mountain);
+
+        // Broken snow caps create the angular alpine silhouette in the references.
+        if (height > 66) {
+            const capHeight = height * random(0.22, 0.34);
+            const cap = new THREE.Mesh(
+                new THREE.ConeGeometry(radius * 0.42, capHeight, 5, 1),
+                snowMaterials[randomInt(0, snowMaterials.length - 1)]
+            );
+            cap.position.set(x, height * 0.38 + height * 0.38, z);
+            cap.rotation.y = mountain.rotation.y + random(-0.3, 0.3);
+            cap.scale.set(1.05, 1, 1.05);
+            cap.castShadow = true;
+            group.add(cap);
+        }
+    }
+    scene.add(group);
+    return group;
+}
+
 export function createWorld(scene) {
 
     const world = {
         scene,
 
         terrain: null,
+
+        mountains: null,
 
         lake: null,
 
@@ -1991,6 +1912,9 @@ export function createWorld(scene) {
     // TERRAIN
 
     world.terrain = createTerrain(scene);
+
+    // Distant faceted alpine peaks frame the forest horizon.
+    world.mountains = createMountainRange(scene);
 
 
     // LAKE
