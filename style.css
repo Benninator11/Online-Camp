@@ -1273,3 +1273,10 @@ button {
     }
 }
 
+
+
+@media (pointer: coarse) {
+    .touch-help-row {
+        display: flex;
+    }
+}
