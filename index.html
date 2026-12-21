@@ -20,8 +20,7 @@
             "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
             "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
             "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js",
-            "peerjs": "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/bundler.mjs"
-        }
+                    }
     }
     </script>
 </head>
@@ -452,7 +451,7 @@
 <!-- FEHLER / LADEANZEIGE -->
 <!-- ====================================== -->
 
-<div id="loading-screen" class="loading-screen">
+<div id="loading-screen" class="loading-screen hidden">
 
     <div class="loading-content">
 
@@ -477,6 +476,7 @@
 <!-- MODULE -->
 <!-- ====================================== -->
 
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="module" src="main.js"></script>
 
 </body>
