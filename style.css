@@ -1280,3 +1280,18 @@ button {
         display: flex;
     }
 }
+
+
+/* Some tablets expose touch through maxTouchPoints even when the primary
+   pointer media feature reports a mouse. The root class is set by main.js. */
+.touch-device .touch-controls {
+    display: block;
+}
+
+.touch-device #scene-canvas {
+    touch-action: none;
+}
+
+.touch-device .touch-help-row {
+    display: flex;
+}
