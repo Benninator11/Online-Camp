@@ -1,6 +1,14 @@
 
 import * as THREE from 'three';
-import { Peer } from 'peerjs';
+// PeerJS is loaded as its official standalone browser build before main.js.
+const Peer = window.peerjs?.Peer || window.Peer;
+
+function getPeerConstructor() {
+    if (typeof Peer !== 'function') {
+        throw new Error('PeerJS konnte nicht geladen werden. Bitte Seite neu laden.');
+    }
+    return Peer;
+}
 
 const UPDATE_INTERVAL = 40;
 const INTERPOLATION_SPEED = 12;
@@ -89,7 +97,7 @@ export class Multiplayer {
         this.joinCode = code;
 
         return new Promise((resolve, reject) => {
-            this.peer = new Peer(this.getPeerId(code));
+            this.peer = new (getPeerConstructor())(this.getPeerId(code));
 
             this.peer.on('open', id => {
                 this.isConnected = true;
@@ -151,7 +159,7 @@ export class Multiplayer {
         this.joinCode = cleanCode;
 
         return new Promise((resolve, reject) => {
-            this.peer = new Peer();
+            this.peer = new (getPeerConstructor())();
 
             this.peer.on('open', () => {
                 const connection = this.peer.connect(
