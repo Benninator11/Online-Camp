@@ -212,64 +212,49 @@
 
     <!-- INVENTAR / HOTBAR -->
 
-    <div id="hotbar" class="hotbar">
-
-        <div class="hotbar-slot selected" data-slot="0">
+    <div id="hotbar" class="hotbar" aria-label="Inventar">
+        <button type="button" class="hotbar-slot empty" data-slot="0" aria-label="Leerer Inventarplatz 1">
             <span class="slot-number">1</span>
-            <span class="slot-icon">🪓</span>
-            <span class="slot-name">Axt</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="1">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="1" aria-label="Leerer Inventarplatz 2">
             <span class="slot-number">2</span>
-            <span class="slot-icon">🔨</span>
-            <span class="slot-name">Hammer</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="2">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="2" aria-label="Leerer Inventarplatz 3">
             <span class="slot-number">3</span>
-            <span class="slot-icon">🪵</span>
-            <span class="slot-name">Holz</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="3">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="3" aria-label="Leerer Inventarplatz 4">
             <span class="slot-number">4</span>
-            <span class="slot-icon">🪨</span>
-            <span class="slot-name">Stein</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="4">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="4" aria-label="Leerer Inventarplatz 5">
             <span class="slot-number">5</span>
-            <span class="slot-icon">🪢</span>
-            <span class="slot-name">Schnur</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="5">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="5" aria-label="Leerer Inventarplatz 6">
             <span class="slot-number">6</span>
-            <span class="slot-icon">🔥</span>
-            <span class="slot-name">Feuer</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="6">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="6" aria-label="Leerer Inventarplatz 7">
             <span class="slot-number">7</span>
-            <span class="slot-icon">🍃</span>
-            <span class="slot-name">Blätter</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="7">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="7" aria-label="Leerer Inventarplatz 8">
             <span class="slot-number">8</span>
-            <span class="slot-icon">🪵</span>
-            <span class="slot-name">Ast</span>
-        </div>
-
-        <div class="hotbar-slot" data-slot="8">
+        </button>
+        <button type="button" class="hotbar-slot empty" data-slot="8" aria-label="Leerer Inventarplatz 9">
             <span class="slot-number">9</span>
-            <span class="slot-icon">🧶</span>
-            <span class="slot-name">Fasern</span>
-        </div>
-
+        </button>
     </div>
 
+
+    <!-- TOUCH-STEUERUNG: Joystick links, Aktionen rechts -->
+    <div id="touch-controls" class="touch-controls" aria-label="Touch-Steuerung">
+        <div id="touch-joystick" class="touch-joystick" aria-label="Bewegen">
+            <div class="joystick-ring"></div>
+            <div id="touch-joystick-knob" class="joystick-knob"></div>
+        </div>
+        <div class="touch-actions">
+            <button type="button" id="touch-collect" class="touch-action">SAMMELN</button>
+            <button type="button" id="touch-jump" class="touch-action">SPRINGEN</button>
+            <button type="button" id="touch-build" class="touch-action">BAUEN</button>
+        </div>
+    </div>
 
     <!-- FADENKREUZ -->
 
