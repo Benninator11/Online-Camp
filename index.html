@@ -1,1 +1,483 @@
 
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Forest Survival</title>
+
+    <meta name="description" content="A multiplayer 3D forest survival sandbox game.">
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="icon" href="data:,">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+            "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js",
+            "peerjs": "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+<!-- ====================================== -->
+<!-- 3D HINTERGRUND -->
+<!-- ====================================== -->
+
+<canvas id="scene-canvas"></canvas>
+
+<div id="screen-overlay"></div>
+
+
+<!-- ====================================== -->
+<!-- HAUPTMENÜ -->
+<!-- ====================================== -->
+
+<section id="main-menu" class="screen">
+
+    <div class="menu-top">
+        <div class="game-version">FOREST SURVIVAL</div>
+        <div class="version-number">ALPHA 0.1</div>
+    </div>
+
+    <div class="menu-content">
+
+        <div class="game-logo">
+
+            <div class="game-title">
+                FOREST
+                <span>SURVIVAL</span>
+            </div>
+
+            <div id="splash-text" class="splash-text">
+                Welcome to the forest!
+            </div>
+
+        </div>
+
+        <div class="menu-panel">
+
+            <label for="player-name">Spielername</label>
+
+            <input
+                id="player-name"
+                type="text"
+                maxlength="16"
+                placeholder="Dein Spielername"
+                autocomplete="off"
+                value="Spieler"
+            >
+
+            <button id="host-world" class="mc-button primary">
+                <span>Welt hosten</span>
+            </button>
+
+            <button id="open-join" class="mc-button">
+                Mehrspieler beitreten
+            </button>
+
+            <div id="join-panel" class="join-panel hidden">
+
+                <label for="join-code">Beitrittscode</label>
+
+                <input
+                    id="join-code"
+                    type="text"
+                    maxlength="40"
+                    placeholder="Code eingeben..."
+                    autocomplete="off"
+                >
+
+                <button id="join-world" class="mc-button primary">
+                    Beitreten
+                </button>
+
+                <button id="close-join" class="mc-button secondary">
+                    Zurück
+                </button>
+
+            </div>
+
+            <div id="menu-status" class="menu-status">
+                Bereit zum Spielen
+            </div>
+
+        </div>
+
+        <div class="menu-footer">
+            <span>FOREST SURVIVAL</span>
+            <span>Made for Multiplayer</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ====================================== -->
+<!-- MULTIPLAYER VERBINDUNGSANZEIGE -->
+<!-- ====================================== -->
+
+<div id="connection-panel" class="connection-panel hidden">
+
+    <div class="connection-info">
+
+        <span class="connection-label">
+            DEIN BEITRITTSCODE
+        </span>
+
+        <strong id="connection-code">
+            --------
+        </strong>
+
+        <button id="copy-code" class="small-button">
+            Code kopieren
+        </button>
+
+    </div>
+
+    <div id="connection-status">
+        Warte auf Spieler...
+    </div>
+
+    <div id="player-count">
+        Spieler: 1
+    </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- GAME HUD -->
+<!-- ====================================== -->
+
+<section id="game-hud" class="hidden">
+
+    <!-- OBERE LEISTE -->
+
+    <div class="hud-top">
+
+        <div class="hud-world-info">
+            <span id="world-time">12:00</span>
+            <span id="weather-status">Sonnig</span>
+        </div>
+
+        <div class="hud-center">
+            FOREST SURVIVAL
+        </div>
+
+        <button id="pause-button" class="hud-button">
+            II
+        </button>
+
+    </div>
+
+
+    <!-- SURVIVAL ANZEIGEN -->
+
+    <div class="survival-panel">
+
+        <div class="survival-stat">
+
+            <span>WÄRME</span>
+
+            <div class="stat-bar">
+                <div id="warmth-bar" class="stat-fill warmth-fill"></div>
+            </div>
+
+            <span id="warmth-value">100%</span>
+
+        </div>
+
+        <div class="survival-stat">
+
+            <span>AUSDAUER</span>
+
+            <div class="stat-bar">
+                <div id="energy-bar" class="stat-fill energy-fill"></div>
+            </div>
+
+            <span id="energy-value">100%</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- INVENTAR / HOTBAR -->
+
+    <div id="hotbar" class="hotbar">
+
+        <div class="hotbar-slot selected" data-slot="0">
+            <span class="slot-number">1</span>
+            <span class="slot-icon">🪓</span>
+            <span class="slot-name">Axt</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="1">
+            <span class="slot-number">2</span>
+            <span class="slot-icon">🔨</span>
+            <span class="slot-name">Hammer</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="2">
+            <span class="slot-number">3</span>
+            <span class="slot-icon">🪵</span>
+            <span class="slot-name">Holz</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="3">
+            <span class="slot-number">4</span>
+            <span class="slot-icon">🪨</span>
+            <span class="slot-name">Stein</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="4">
+            <span class="slot-number">5</span>
+            <span class="slot-icon">🪢</span>
+            <span class="slot-name">Schnur</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="5">
+            <span class="slot-number">6</span>
+            <span class="slot-icon">🔥</span>
+            <span class="slot-name">Feuer</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="6">
+            <span class="slot-number">7</span>
+            <span class="slot-icon">🍃</span>
+            <span class="slot-name">Blätter</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="7">
+            <span class="slot-number">8</span>
+            <span class="slot-icon">🪵</span>
+            <span class="slot-name">Ast</span>
+        </div>
+
+        <div class="hotbar-slot" data-slot="8">
+            <span class="slot-number">9</span>
+            <span class="slot-icon">🧶</span>
+            <span class="slot-name">Fasern</span>
+        </div>
+
+    </div>
+
+
+    <!-- FADENKREUZ -->
+
+    <div id="crosshair">
+        <span></span>
+        <span></span>
+    </div>
+
+
+    <!-- INTERAKTIONSANZEIGE -->
+
+    <div id="interaction-hint" class="interaction-hint hidden">
+        E - Sammeln
+    </div>
+
+
+    <!-- HINWEISANZEIGE -->
+
+    <div id="game-notification" class="game-notification hidden"></div>
+
+
+    <!-- SPIELER NAMEN -->
+
+    <div id="players-container"></div>
+
+
+    <!-- CHAT -->
+
+    <div id="chat-container" class="chat-container">
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <div id="chat-input-container" class="hidden">
+
+            <input
+                id="chat-input"
+                type="text"
+                maxlength="200"
+                placeholder="Nachricht schreiben..."
+                autocomplete="off"
+            >
+
+        </div>
+
+    </div>
+
+
+    <!-- TASTENHILFE -->
+
+    <button id="help-toggle" class="help-toggle">
+        H
+    </button>
+
+    <div id="help-overlay" class="help-overlay hidden">
+
+        <div class="overlay-panel">
+
+            <h2>STEUERUNG</h2>
+
+            <div class="help-row">
+                <span>W A S D</span>
+                <span>Bewegen</span>
+            </div>
+
+            <div class="help-row">
+                <span>MAUS</span>
+                <span>Umsehen</span>
+            </div>
+
+            <div class="help-row">
+                <span>LEERTASTE</span>
+                <span>Springen</span>
+            </div>
+
+            <div class="help-row">
+                <span>SHIFT</span>
+                <span>Rennen</span>
+            </div>
+
+            <div class="help-row">
+                <span>E</span>
+                <span>Sammeln / Interagieren</span>
+            </div>
+
+            <div class="help-row">
+                <span>LINKSKLICK</span>
+                <span>Benutzen / Abbauen</span>
+            </div>
+
+            <div class="help-row">
+                <span>RECHTSKLICK</span>
+                <span>Bauen / Platzieren</span>
+            </div>
+
+            <div class="help-row">
+                <span>MAUSRAD</span>
+                <span>Bauteile drehen</span>
+            </div>
+
+            <div class="help-row">
+                <span>G</span>
+                <span>Smart-Snapping halten</span>
+            </div>
+
+            <div class="help-row">
+                <span>F</span>
+                <span>Schnur befestigen</span>
+            </div>
+
+            <div class="help-row">
+                <span>1 - 9</span>
+                <span>Inventar auswählen</span>
+            </div>
+
+            <div class="help-row">
+                <span>ENTER</span>
+                <span>Chat</span>
+            </div>
+
+            <div class="help-row">
+                <span>1 - 3</span>
+                <span>Emotes</span>
+            </div>
+
+            <div class="help-row">
+                <span>ESC</span>
+                <span>Pause</span>
+            </div>
+
+            <button id="close-help" class="mc-button">
+                Schließen
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAUSENMENÜ -->
+
+    <div id="pause-menu" class="pause-menu hidden">
+
+        <div class="pause-panel">
+
+            <h1>PAUSE</h1>
+
+            <button id="resume-game" class="mc-button primary">
+                Weiterspielen
+            </button>
+
+            <button id="download-save" class="mc-button">
+                Welt als savegame.json herunterladen
+            </button>
+
+            <button id="upload-save" class="mc-button">
+                Savegame hochladen
+            </button>
+
+            <input
+                type="file"
+                id="save-file-input"
+                accept=".json,application/json"
+                hidden
+            >
+
+            <button id="leave-game" class="mc-button danger">
+                Spiel verlassen
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ====================================== -->
+<!-- FEHLER / LADEANZEIGE -->
+<!-- ====================================== -->
+
+<div id="loading-screen" class="loading-screen">
+
+    <div class="loading-content">
+
+        <div class="loading-title">
+            FOREST SURVIVAL
+        </div>
+
+        <div class="loading-bar">
+            <div id="loading-progress"></div>
+        </div>
+
+        <div id="loading-text">
+            Wald wird vorbereitet...
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODULE -->
+<!-- ====================================== -->
+
+<script type="module" src="main.js"></script>
+
+</body>
+</html>
