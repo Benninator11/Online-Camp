@@ -1229,7 +1229,7 @@ DOM.saveInput.addEventListener('change', async event => {
         }
 
         const { importSavegame } =
-            await import('./network.js');
+            await import('./compat.js');
 
         await importSavegame(savegame);
 
