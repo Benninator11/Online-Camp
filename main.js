@@ -791,7 +791,8 @@ function collectNearbyResource() {
         leaves: 'leaves',
         moss: 'moss',
         fiber: 'plantFibers',
-        log: 'logs'
+        log: 'logs',
+        stone: 'stones'
     })[collected.type];
     if (!inventoryKey) return;
     player.player.inventory[inventoryKey] = (player.player.inventory[inventoryKey] || 0) + collected.amount;
