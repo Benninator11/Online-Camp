@@ -731,7 +731,7 @@ function createBushes(scene) {
 
         if (
             distance2D(x, z, 0, 0) < 8 ||
-            distance2D(x, z, 22, -15) < 25
+            distance2D(x, z, 52, -35) < CONFIG.lakeRadius + 6
         ) {
 
             continue;
@@ -814,7 +814,8 @@ function createRocks(scene) {
         const z = random(-280, 280);
 
         if (
-            distance2D(x, z, 0, 0) < 10
+            distance2D(x, z, 0, 0) < 10 ||
+            distance2D(x, z, 52, -35) < CONFIG.lakeRadius + 3
         ) {
 
             continue;
@@ -910,8 +911,7 @@ function createGrass(scene) {
         }
 
         if (
-            distance2D(x, z, 22, -15) <
-            CONFIG.lakeRadius + 3
+            distance2D(x, z, 52, -35) < CONFIG.lakeRadius + 3
         ) {
 
             continue;
@@ -1643,7 +1643,7 @@ function createResources(scene) {
 
         if (
             distance2D(x, z, 0, 0) < 12 ||
-            distance2D(x, z, 22, -15) < 23
+            distance2D(x, z, 52, -35) < CONFIG.lakeRadius + 4
         ) {
 
             continue;
