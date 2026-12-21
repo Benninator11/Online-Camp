@@ -12,28 +12,19 @@ import {
     updatePlayer,
     getPlayerData,
     setPlayerLocked,
-    getPlayer
-} from './player.js';
-
-import {
+    getPlayer,
     createBuildingSystem,
-    updateBuildingSystem
-} from './building.js';
-
-import {
+    updateBuildingSystem,
     createNetwork,
     updateNetwork,
     hostWorld,
     joinWorld,
     sendPlayerUpdate,
-    sendChatMessage
-} from './network.js';
-
-import {
+    sendChatMessage,
     initializeAudio,
     playSound,
     updateAudio
-} from './audio.js';
+} from './compat.js';
 
 
 // ==========================================
@@ -442,7 +433,8 @@ async function initializeGame() {
     player = createPlayer(
         scene,
         camera,
-        world
+        world,
+        renderer
     );
 
     updateLoadingProgress(55, 'Bausystem wird geladen...');
@@ -451,7 +443,8 @@ async function initializeGame() {
         scene,
         camera,
         world,
-        player
+        player,
+        renderer
     );
 
     updateLoadingProgress(75, 'Multiplayer wird vorbereitet...');
