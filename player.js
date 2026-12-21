@@ -32,6 +32,10 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
 
         stamina: 100,
         warmth: 100,
+        inventory: {
+            sticks: 0, branches: 0, leaves: 0, moss: 0,
+            stones: 0, logs: 0, plantFibers: 0
+        },
 
         health: 100,
         alive: true,
