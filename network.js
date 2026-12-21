@@ -1,6 +1,6 @@
 
 import * as THREE from 'three';
-import Peer from 'peerjs';
+import { Peer } from 'peerjs';
 
 const UPDATE_INTERVAL = 40;
 const INTERPOLATION_SPEED = 12;
