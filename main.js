@@ -855,6 +855,7 @@ function installTouchControls() {
 
     const pressJump = event => {
         event.preventDefault();
+        DOM.touchJump?.setPointerCapture?.(event.pointerId);
         setVirtualKey('space', true);
     };
     const releaseJump = event => {
@@ -1278,6 +1279,8 @@ function pauseGame() {
 
     DOM.pauseMenu.classList.remove('hidden');
 
+    clearVirtualMovement();
+    setVirtualKey('space', false);
     setPlayerLocked(false);
 
 }
