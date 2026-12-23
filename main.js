@@ -911,10 +911,23 @@ function installTouchControls() {
         event.preventDefault();
         setVirtualKey('space', false);
     };
-    DOM.touchJump?.addEventListener('pointerdown', pressJump);
-    DOM.touchJump?.addEventListener('pointerup', releaseJump);
-    DOM.touchJump?.addEventListener('pointercancel', releaseJump);
-    DOM.touchJump?.addEventListener('lostpointercapture', () => setVirtualKey('space', false));
+    if (HAS_TOUCH_INPUT) {
+        DOM.touchJump?.addEventListener('touchstart', event => {
+            if (!STATE.running || STATE.paused) return;
+            event.preventDefault();
+            setVirtualKey('space', true);
+        }, { passive: false });
+        DOM.touchJump?.addEventListener('touchend', event => {
+            event.preventDefault();
+            setVirtualKey('space', false);
+        }, { passive: false });
+        DOM.touchJump?.addEventListener('touchcancel', () => setVirtualKey('space', false));
+    } else {
+        DOM.touchJump?.addEventListener('pointerdown', pressJump);
+        DOM.touchJump?.addEventListener('pointerup', releaseJump);
+        DOM.touchJump?.addEventListener('pointercancel', releaseJump);
+        DOM.touchJump?.addEventListener('lostpointercapture', () => setVirtualKey('space', false));
+    }
 
     DOM.hotbar?.addEventListener('click', event => {
         const slot = event.target.closest('.hotbar-slot');
