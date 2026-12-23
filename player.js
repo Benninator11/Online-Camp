@@ -96,11 +96,16 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
     let lastTouchY = 0;
 
     function onTouchLookStart(event) {
-        if (event.pointerType !== 'touch' || touchLookPointer !== null) return;
+        // On touch-capable tablets, pointerType is not consistently reported
+        // as "touch" by every browser. Use the device capability as fallback.
+        const touchLike = event.pointerType === 'touch' ||
+            (navigator.maxTouchPoints > 0 && event.pointerType !== 'mouse');
+        if (!touchLike || touchLookPointer !== null) return;
+        if (event.target?.closest?.('#touch-joystick, .touch-actions, .hotbar, button, input')) return;
         touchLookPointer = event.pointerId;
         lastTouchX = event.clientX;
         lastTouchY = event.clientY;
-        canvas?.setPointerCapture?.(event.pointerId);
+        try { canvas?.setPointerCapture(event.pointerId); } catch {}
         event.preventDefault();
     }
 
@@ -162,7 +167,7 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
     }
 
     canvas?.addEventListener('pointerdown', onTouchLookStart, { passive: false });
-    canvas?.addEventListener('pointermove', onTouchLookMove, { passive: false });
+    window.addEventListener('pointermove', onTouchLookMove, { passive: false });
     canvas?.addEventListener('pointerup', onTouchLookEnd);
     canvas?.addEventListener('pointercancel', onTouchLookEnd);
 
@@ -652,7 +657,7 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
 
         canvas?.removeEventListener('click', onCanvasClick);
         canvas?.removeEventListener('pointerdown', onTouchLookStart);
-        canvas?.removeEventListener('pointermove', onTouchLookMove);
+        window.removeEventListener('pointermove', onTouchLookMove);
         canvas?.removeEventListener('pointerup', onTouchLookEnd);
         canvas?.removeEventListener('pointercancel', onTouchLookEnd);
 
