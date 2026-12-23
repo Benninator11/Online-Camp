@@ -802,7 +802,8 @@ function collectNearbyResource() {
 }
 
 function setVirtualKey(key, pressed) {
-    if (player?.player?.keys) player.player.keys[key] = pressed;
+    // createPlayer() returns the player state directly; keys is not nested.
+    if (player?.keys) player.keys[key] = pressed;
 }
 
 function clearVirtualMovement() {
