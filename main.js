@@ -823,14 +823,14 @@ function installTouchControls() {
     if (!joystick || !knob) return;
 
     let pointerId = null;
+    let touchId = null;
     const radius = 43;
-    const updateJoystick = event => {
-        if (pointerId !== event.pointerId) return;
+    const applyJoystickPosition = (clientX, clientY) => {
         const rect = joystick.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        let dx = event.clientX - cx;
-        let dy = event.clientY - cy;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
         const length = Math.hypot(dx, dy);
         if (length > radius) {
             dx = dx / length * radius;
@@ -842,30 +842,57 @@ function installTouchControls() {
         setVirtualKey('w', dy < -10);
         setVirtualKey('s', dy > 10);
     };
+    const updateJoystick = event => {
+        if (pointerId !== event.pointerId) return;
+        applyJoystickPosition(event.clientX, event.clientY);
+    };
     const stopJoystick = event => {
         if (pointerId !== event.pointerId) return;
         pointerId = null;
         clearVirtualMovement();
     };
 
-    joystick.addEventListener('pointerdown', event => {
-        if (pointerId !== null || !STATE.running || STATE.paused) return;
-        pointerId = event.pointerId;
-        try { joystick.setPointerCapture(pointerId); } catch {}
-        updateJoystick(event);
-        event.preventDefault();
-    }, { passive: false });
-
-    // Track on window as well as the joystick. Some mobile browsers retarget
-    // captured pointer events when the page is zoomed or its viewport shifts.
-    window.addEventListener('pointermove', updateJoystick, { passive: false });
-    window.addEventListener('pointerup', stopJoystick);
-    window.addEventListener('pointercancel', stopJoystick);
-    joystick.addEventListener('lostpointercapture', () => {
-        if (pointerId === null) return;
-        pointerId = null;
-        clearVirtualMovement();
-    });
+    if (HAS_TOUCH_INPUT) {
+        joystick.addEventListener('touchstart', event => {
+            if (touchId !== null || !STATE.running || STATE.paused) return;
+            const touch = event.changedTouches[0];
+            if (!touch) return;
+            touchId = touch.identifier;
+            applyJoystickPosition(touch.clientX, touch.clientY);
+            event.preventDefault();
+        }, { passive: false });
+        window.addEventListener('touchmove', event => {
+            if (touchId === null) return;
+            const touch = [...event.changedTouches].find(item => item.identifier === touchId);
+            if (!touch) return;
+            applyJoystickPosition(touch.clientX, touch.clientY);
+            event.preventDefault();
+        }, { passive: false });
+        const stopTouchJoystick = event => {
+            if (touchId === null) return;
+            if (![...event.changedTouches].some(item => item.identifier === touchId)) return;
+            touchId = null;
+            clearVirtualMovement();
+        };
+        window.addEventListener('touchend', stopTouchJoystick, { passive: true });
+        window.addEventListener('touchcancel', stopTouchJoystick, { passive: true });
+    } else {
+        joystick.addEventListener('pointerdown', event => {
+            if (pointerId !== null || !STATE.running || STATE.paused) return;
+            pointerId = event.pointerId;
+            try { joystick.setPointerCapture(pointerId); } catch {}
+            updateJoystick(event);
+            event.preventDefault();
+        }, { passive: false });
+        window.addEventListener('pointermove', updateJoystick, { passive: false });
+        window.addEventListener('pointerup', stopJoystick);
+        window.addEventListener('pointercancel', stopJoystick);
+        joystick.addEventListener('lostpointercapture', () => {
+            if (pointerId === null) return;
+            pointerId = null;
+            clearVirtualMovement();
+        });
+    }
 
     DOM.touchCollect?.addEventListener('click', collectNearbyResource);
     DOM.touchBuild?.addEventListener('click', () => {
