@@ -166,10 +166,44 @@ export function createPlayer(scene, camera, world, renderer, options = {}) {
         requestPointerLock();
     }
 
-    canvas?.addEventListener('pointerdown', onTouchLookStart, { passive: false });
-    window.addEventListener('pointermove', onTouchLookMove, { passive: false });
-    canvas?.addEventListener('pointerup', onTouchLookEnd);
-    canvas?.addEventListener('pointercancel', onTouchLookEnd);
+    if (navigator.maxTouchPoints > 0) {
+        let activeTouchId = null;
+        canvas?.addEventListener('touchstart', event => {
+            if (activeTouchId !== null) return;
+            if (event.target?.closest?.('#touch-joystick, .touch-actions, .hotbar, button, input')) return;
+            const touch = event.changedTouches[0];
+            if (!touch) return;
+            activeTouchId = touch.identifier;
+            lastTouchX = touch.clientX;
+            lastTouchY = touch.clientY;
+            event.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener('touchmove', event => {
+            if (activeTouchId === null) return;
+            const touch = [...event.changedTouches].find(item => item.identifier === activeTouchId);
+            if (!touch) return;
+            const dx = touch.clientX - lastTouchX;
+            const dy = touch.clientY - lastTouchY;
+            lastTouchX = touch.clientX;
+            lastTouchY = touch.clientY;
+            applyLookDelta(dx, dy, 0.0042);
+            event.preventDefault();
+        }, { passive: false });
+
+        const stopTouchLook = event => {
+            if (activeTouchId === null) return;
+            if (![...event.changedTouches].some(item => item.identifier === activeTouchId)) return;
+            activeTouchId = null;
+        };
+        window.addEventListener('touchend', stopTouchLook, { passive: true });
+        window.addEventListener('touchcancel', stopTouchLook, { passive: true });
+    } else {
+        canvas?.addEventListener('pointerdown', onTouchLookStart, { passive: false });
+        window.addEventListener('pointermove', onTouchLookMove, { passive: false });
+        canvas?.addEventListener('pointerup', onTouchLookEnd);
+        canvas?.addEventListener('pointercancel', onTouchLookEnd);
+    }
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
