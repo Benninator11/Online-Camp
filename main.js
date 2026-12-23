@@ -841,22 +841,27 @@ function installTouchControls() {
         setVirtualKey('w', dy < -10);
         setVirtualKey('s', dy > 10);
     };
-    joystick.addEventListener('pointerdown', event => {
-        if (pointerId !== null) return;
-        pointerId = event.pointerId;
-        joystick.setPointerCapture?.(pointerId);
-        updateJoystick(event);
-        event.preventDefault();
-    });
-    joystick.addEventListener('pointermove', updateJoystick);
     const stopJoystick = event => {
         if (pointerId !== event.pointerId) return;
         pointerId = null;
         clearVirtualMovement();
     };
-    joystick.addEventListener('pointerup', stopJoystick);
-    joystick.addEventListener('pointercancel', stopJoystick);
+
+    joystick.addEventListener('pointerdown', event => {
+        if (pointerId !== null || !STATE.running || STATE.paused) return;
+        pointerId = event.pointerId;
+        try { joystick.setPointerCapture(pointerId); } catch {}
+        updateJoystick(event);
+        event.preventDefault();
+    }, { passive: false });
+
+    // Track on window as well as the joystick. Some mobile browsers retarget
+    // captured pointer events when the page is zoomed or its viewport shifts.
+    window.addEventListener('pointermove', updateJoystick, { passive: false });
+    window.addEventListener('pointerup', stopJoystick);
+    window.addEventListener('pointercancel', stopJoystick);
     joystick.addEventListener('lostpointercapture', () => {
+        if (pointerId === null) return;
         pointerId = null;
         clearVirtualMovement();
     });
